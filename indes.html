@@ -1,0 +1,1686 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>AKTSZER — Hero</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#060606;
+    --muted:#9aa0a6;
+    --accent:#13307a;
+    --accent-2:#0f53c1;
+    --glass: rgba(255,255,255,0.06);
+    --nav-height:64px;
+  }
+
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    background: linear-gradient(180deg, #020203 0%, #070708 65%);
+    color:#e8eef6;
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+  }
+
+  /* NAVBAR */
+  .nav {
+    position:fixed;
+    top:16px;
+    left:24px;
+    right:24px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:16px;
+    z-index:80;
+  }
+  .nav .left{
+    display:flex;
+    align-items:center;
+    gap:14px;
+  }
+  .logo {
+    display:flex;
+    align-items:center;
+    gap:10px;
+    color:white;
+    text-decoration:none;
+  }
+  .logo img{ width:44px; height:44px; object-fit:contain; display:block; border-radius:6px; }
+  .logo .brand{font-weight:700; letter-spacing:1px; font-size:14px; color:#f3f7fb}
+
+  .nav .center{
+    display:flex;
+    gap:28px;
+    align-items:center;
+    justify-content:center;
+    flex:1;
+  }
+  .nav a{
+    color:var(--muted);
+    text-decoration:none;
+    font-size:14px;
+    padding:6px 0;
+    position:relative;
+  }
+  .nav a.active{color:#5aa0ff;}
+  .nav a.active::after{
+    content:"";
+    position:absolute;
+    left:0;right:0;
+    bottom:-8px;
+    height:2px;
+    background:linear-gradient(90deg,var(--accent),var(--accent-2));
+    border-radius:2px;
+    width:36%;
+    margin:auto;
+  }
+
+  .nav .cta{
+    background:transparent;
+    border:1px solid rgba(255,255,255,0.12);
+    padding:8px 14px;
+    border-radius:8px;
+    color:#dfe9ff;
+    font-size:14px;
+  }
+
+  /* Hamburger button (hidden on larger screens) */
+  .hamburger {
+    display:none;
+    width:48px;
+    height:48px;
+    border-radius:10px;
+    background: rgba(255,255,255,0.03);
+    border:1px solid rgba(255,255,255,0.04);
+    align-items:center;
+    justify-content:center;
+    cursor:pointer;
+  }
+  .hamburger:focus{ outline:2px solid rgba(90,160,255,0.25); outline-offset:2px; }
+  .hamburger .bar{
+    width:20px;
+    height:2px;
+    background:linear-gradient(90deg, #cfe2ff, #9fc5ff);
+    display:block;
+    position:relative;
+    transition: transform .25s ease, opacity .25s ease;
+  }
+  .hamburger .bar::before,
+  .hamburger .bar::after{
+    content:"";
+    position:absolute;
+    left:0;
+    right:0;
+    height:2px;
+    background:inherit;
+    transition: transform .25s ease, opacity .25s ease;
+  }
+  .hamburger .bar::before{ top:-6px; }
+  .hamburger .bar::after{ top:6px; }
+
+  /* when open transform to X */
+  .hamburger[aria-expanded="true"] .bar{ opacity:0; transform:scaleX(0.9) translateX(0); }
+  .hamburger[aria-expanded="true"] .bar::before{ transform: translateY(6px) rotate(45deg); opacity:1; }
+  .hamburger[aria-expanded="true"] .bar::after{ transform: translateY(-6px) rotate(-45deg); opacity:1; }
+
+  /* HERO */
+  .hero{
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    position:relative;
+    overflow:hidden;
+    padding:28px;
+  }
+
+  /* big watermark text behind */
+  .watermark{
+    position:absolute;
+    left:50%;
+    top:36%;
+    transform:translate(-50%,-40%);
+    font-weight:800;
+    font-size: clamp(120px, 18vw, 260px);
+    letter-spacing:12px;
+    line-height:0.8;
+    color:transparent;
+    -webkit-text-stroke: 1px rgba(255,255,255,0.04);
+    text-transform:uppercase;
+    z-index:2;
+    filter: blur(0.6px);
+    background: linear-gradient(180deg, rgba(255,255,255,0.18), rgba(255,255,255,0.02));
+    -webkit-background-clip: text;
+    background-clip: text;
+    opacity:0.9;
+    pointer-events:none;
+  }
+
+  /* drone image */
+  .hero .media{
+    z-index:5;
+    max-width:1200px;
+    width:95%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    position:relative;
+  }
+  .drone{
+    width: min(70vw, 920px);
+    transform: translateY(6px);
+    display:block;
+    user-select:none;
+    -webkit-user-drag:none;
+    filter: drop-shadow(0 30px 60px rgba(0,0,0,0.8));
+  }
+
+  /* CTA Buttons container */
+  .ctas{
+    position:absolute;
+    z-index:10;
+    bottom:18%;
+    left:50%;
+    transform:translateX(-50%);
+    display:flex;
+    gap:18px;
+    align-items:center;
+  }
+  .btn{
+    padding:14px 28px;
+    border-radius:10px;
+    border:2px solid rgba(255,255,255,0.06);
+    background:transparent;
+    color:#eaf2ff;
+    font-weight:600;
+    cursor:pointer;
+    letter-spacing:0.3px;
+    backdrop-filter: blur(4px);
+    transition:all .2s ease;
+    box-shadow: 0 6px 22px rgba(7,10,18,0.65);
+  }
+  .btn.primary{
+    background: linear-gradient(180deg,var(--accent),var(--accent-2));
+    border:2px solid rgba(20,80,180,0.7);
+    padding:14px 34px;
+    color:white;
+  }
+  .btn.outline{
+    background:transparent;
+    border:2px solid rgba(255,255,255,0.12);
+    color:#cfe2ff;
+  }
+  .btn:hover{transform:translateY(-4px); box-shadow: 0 14px 32px rgba(6,12,36,0.6)}
+
+  /* corner brackets */
+  .corner {
+    position:absolute;
+    width:48px;
+    height:48px;
+    border-radius:8px;
+    z-index:3;
+    border:2px solid rgba(255,255,255,0.04);
+  }
+  .corner.top-left{left:28px; top:120px; border-left-color:rgba(255,255,255,0.08); border-top-color:rgba(255,255,255,0.08); transform:rotate(0);}
+  .corner.top-right{right:28px; top:120px; transform:rotate(90deg); }
+  .corner.bottom-left{left:28px; bottom:80px; transform:rotate(270deg);}
+  .corner.bottom-right{right:28px; bottom:80px; transform:rotate(180deg);}
+
+  /* floating glass card on right */
+  .floating-card{
+    position:absolute;
+    top:36%;
+    right:6%;
+    width:270px;
+    padding:18px;
+    border-radius:12px;
+    z-index:12;
+    backdrop-filter: blur(6px);
+    background:
+      linear-gradient(180deg, rgba(10,12,18,0.6), rgba(12,14,20,0.35));
+    box-shadow: 0 18px 36px rgba(0,0,0,0.6);
+    border:1px solid rgba(255,255,255,0.06);
+    color:#e6f2ff;
+  }
+  .floating-card .headline{
+    font-weight:600;
+    font-size:15px;
+    margin-bottom:8px;
+  }
+  .floating-card .sub{
+    font-size:13px;
+    color: #c9d9ff;
+    opacity:0.9;
+    line-height:1.35;
+  }
+  /* small star-like background inside the card */
+  .floating-card::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    z-index:-1;
+    border-radius:12px;
+    background-image:
+      radial-gradient(1px 1px at 20% 22%, rgba(255,255,255,0.6) 20%, transparent 21%),
+      radial-gradient(1px 1px at 80% 70%, rgba(255,255,255,0.45) 20%, transparent 21%),
+      radial-gradient(1px 1px at 56% 34%, rgba(255,255,255,0.35) 20%, transparent 21%),
+      linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    mix-blend-mode: overlay;
+    opacity:0.92;
+  }
+
+  /* SIDE DRAWER + OVERLAY */
+  .overlay {
+    position:fixed;
+    inset:0;
+    background: rgba(2,4,8,0.5);
+    opacity:0;
+    pointer-events:none;
+    transition: opacity .28s ease;
+    z-index:70;
+  }
+  .overlay.show{ opacity:1; pointer-events:auto; }
+
+  /* Featured Products styles — watermarks + vertical offset */
+.featured-products {
+  background: transparent;
+  color: #e6eef8;
+  padding: 56px 20px;
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+}
+
+.featured-products .container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.section-title {
+  text-align: center;
+  font-size: 30px;
+  font-weight: 800;
+  margin-bottom: 36px;
+  color: #fff;
+  letter-spacing: 1px;
+}
+
+/* grid: two columns that allow overlap */
+.product-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 48px;
+  align-items: start;
+  position: relative;
+}
+
+/* product card */
+.product {
+  position: relative;
+  min-height: 340px;
+  overflow: visible;
+}
+
+/* inner wrapper to control stacking */
+.product-inner {
+  position: relative;
+  z-index: 8;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 18px;
+}
+
+/* LARGE watermark text for each product */
+.product-watermark{
+  position: absolute;
+  top: 6%;
+  left: 6%;
+  font-weight: 900;
+  font-size: clamp(56px, 12vw, 120px);
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(255,255,255,0.04);
+  opacity: 0.14;
+  pointer-events: none;
+  letter-spacing: 6px;
+  transform: translateZ(0);
+  z-index: 2;
+  text-transform: uppercase;
+}
+
+/* place watermark to the right for the right column */
+.product-right > .product-watermark {
+  left: auto;
+  right: 6%;
+  text-align: right;
+}
+
+/* media container & image */
+.product-media{
+  position: relative;
+  z-index: 6;
+  display:flex;
+  align-items:center;
+  justify-content:flex-start;
+  overflow: visible;
+}
+/* for right product, align image right */
+.product-right .product-media { justify-content:flex-end; }
+
+/* image style — allow image to overflow and overlap the gutter */
+.product-image{
+  width: 64%;
+  max-width: 560px;
+  height: auto;
+  display:block;
+  user-select:none;
+  -webkit-user-drag: none;
+  filter: drop-shadow(0 26px 60px rgba(0,0,0,0.75));
+  transform: translateY(-6px);
+}
+
+/* text content */
+.product-content{
+  z-index: 10;
+  max-width: 520px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #cfe2ff;
+}
+
+/* Left product: lift up so it sits higher visually */
+.product-left{
+  transform: translateY(-80px);
+}
+/* Right product: push down slightly so it sits lower */
+.product-right{
+  transform: translateY(20px);
+}
+
+/* fine tune watermark positions */
+.product-left .product-watermark { top: 8%; left: 4%; font-size: clamp(72px, 14vw, 140px); opacity:0.16; }
+.product-right .product-watermark { top: 40%; right: 4%; font-size: clamp(64px, 12vw, 140px); opacity:0.14; }
+
+/* eyebrow paragraph */
+.eyebrow1{
+  margin: 0 0 14px 0;
+  color: #e5eefc;
+  font-size: 14px;
+}
+
+/* learn more link */
+.learn-more{
+  display: inline-block;
+  text-decoration: none;
+  font-weight: 600;
+  color: #2ea0ff;
+  position: relative;
+  padding-bottom: 6px;
+  margin-top: 6px;
+}
+.learn-more .underline{
+  content: "";
+  display:block;
+  height:2px;
+  width: 160px;
+  background: linear-gradient(90deg,#13307a,#0f53c1);
+  margin-top:8px;
+  border-radius:2px;
+}
+
+/* RESPONSIVE ADJUSTMENTS */
+@media (max-width: 1200px){
+  .product-grid { gap: 36px; }
+  .product-left{ transform: translateY(-60px); }
+  .product-right{ transform: translateY(10px); }
+  .product-image{ width: 70%; max-width: 480px; }
+  .product-left .product-watermark { font-size: clamp(60px, 13vw, 120px); top:6%; }
+  .product-right .product-watermark { font-size: clamp(54px, 12vw, 110px); top:34%; }
+}
+
+@media (max-width: 900px){
+  /* stack columns on small screens */
+  .product-grid{
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+  .product-left, .product-right{
+    transform: translateY(0);
+  }
+  .product-watermark{
+    left: 4%;
+    top: 4%;
+    font-size: clamp(42px, 18vw, 84px);
+    opacity: 0.12;
+  }
+  .product-right > .product-watermark{ right: auto; left: 4%; text-align:left; top: 4%; }
+  .product-image{ width: 86%; max-width: 680px; margin: 0 auto; display:block; }
+  .product-content{ margin: 12px auto 0; max-width: 800px; text-align:left; }
+  .learn-more .underline { width: 120px; }
+}
+
+@media (max-width: 420px){
+  .section-title{ font-size: 22px; margin-bottom: 20px; }
+  .product-image{ width: 94%; }
+  .product-content{ font-size: 14px; padding: 0 6px; }
+  .learn-more .underline{ width: 90px; }
+}
+
+
+
+/* Our Solution / Features */
+.our-solution { background: transparent; color: #eaf2ff; padding: 64px 20px; }
+.fp-wrap { max-width: 1280px; margin: 0 auto; padding: 0 20px; }
+
+/* header */
+.fp-header { border: 2px solid rgba(20,80,200,0); padding: 6px 12px 32px 12px; } /* border kept but hidden; tweak if you want visible frame */
+.eyebrow-title { color: #2ea0ff; font-weight:700; font-size:12px; letter-spacing:1px; margin-bottom:8px; }
+.fp-title { font-size:40px; margin: 0 0 12px 0; font-weight:800; color:#ffffff; font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; letter-spacing:0.6px; }
+.fp-sub { color:#c9d9ff; max-width:920px; margin-bottom:28px; line-height:1.6; }
+
+/* grid */
+.feature-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+  align-items: stretch;
+}
+
+/* card */
+.feature-card {
+  background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+  border-radius: 12px;
+  padding: 28px 22px;
+  min-height: 260px;
+  position: relative;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.02);
+  transition: transform .22s ease, box-shadow .22s ease;
+  border: 2px solid rgba(20,80,200,0.95); /* vivid blue outline */
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+}
+
+/* inner glass panel (subtle darker panel inside border) */
+.feature-card::after{
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border-radius: 8px;
+  background: linear-gradient(180deg, rgba(10,10,12,0.5), rgba(20,20,24,0.36));
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* content above the ::after */
+.feature-card > * { position: relative; z-index: 2; }
+
+/* icon */
+.feature-icon { width:64px; height:64px; border-radius: 12px; display:flex; align-items:center; justify-content:center; margin-bottom:6px; color:#1f6cf2; }
+.feature-icon svg { display:block; }
+
+/* title + desc */
+.feature-title { margin: 6px 0 8px 0; font-size:16px; color:#fff; font-weight:700; }
+.feature-desc { font-size:13px; color:#cbdcfb; line-height:1.6; margin:0; }
+
+/* hover */
+.feature-card:hover { transform: translateY(-6px); box-shadow: 0 24px 60px rgba(0,0,0,0.6); }
+
+/* responsiveness */
+@media (max-width: 1100px) {
+  .feature-grid { grid-template-columns: repeat(2, 1fr); gap:20px; }
+  .fp-title { font-size:34px; }
+}
+@media (max-width: 600px) {
+  .feature-grid { grid-template-columns: 1fr; }
+  .fp-title { font-size:26px; }
+  .fp-sub { max-width:100%; }
+  .feature-card { padding: 20px; }
+  .feature-icon { width:54px; height:54px; }
+}
+
+/* small polish: keep card text centered inside dark panel on narrow screens (optional) */
+@media (max-width:420px){
+  .feature-desc{ font-size:14px; }
+}
+
+
+/* About section with vertical strip image composition + copy */
+.about-section {
+  background: #000;
+  color: #eaf2ff;
+  padding: 72px 20px;
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+}
+.about-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 36px;
+  align-items: center;
+  position: relative;
+}
+
+/* Strip wrapper (left column) */
+.strip-wrap {
+  position: relative;
+  height: 520px; /* adjust height to taste */
+  display: flex;
+  align-items: stretch;
+  gap: 18px;
+}
+
+/* Individual vertical strips - use background-image on each */
+.strip {
+  flex: 1 1 0;
+  min-width: 44px;
+  border-radius: 2px;
+  background-size: cover;
+  background-position: center;
+  box-shadow: 0 30px 80px rgba(0,0,0,0.7);
+  position: relative;
+  overflow: hidden;
+}
+
+/* Slight differences in width and vertical offset for a staggered look */
+.strip-1 { flex-basis: 12%; transform: translateY(28px); }
+.strip-2 { flex-basis: 18%; transform: translateY(6px); }
+.strip-3 { flex-basis: 22%; transform: translateY(-28px); }
+.strip-4 { flex-basis: 18%; transform: translateY(6px); }
+.strip-5 { flex-basis: 12%; transform: translateY(28px); }
+
+/* subtle overlay on each strip so text always readable if needed */
+.strip::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0,0,0,0.18), rgba(0,0,0,0.18));
+  pointer-events: none;
+}
+
+/* Replace these CSS vars with your images (or set them inline) */
+.strip-1 { background-image:url(st1.png) }
+.strip-2 { background-image:url(st2.png) }
+.strip-3 { background-image:url(st3.png) }
+.strip-4 { background-image:url(st4.png) }
+.strip-5 { background-image:url(st5.png) }
+
+/* Right column (text) */
+.about-copy {
+  padding: 18px 12px;
+  z-index: 6;
+}
+.eyebrow {
+  color: #1f6cf2;
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 1px;
+  margin-bottom: 12px;
+}
+.about-title {
+  font-size: clamp(34px, 5.4vw, 56px);
+  margin: 0 0 18px 0;
+  font-weight: 800;
+  line-height: 1.02;
+  color: #fff;
+}
+.about-body {
+  color: #cfdff8;
+  font-size: 15px;
+  line-height: 1.7;
+  max-width: 640px;
+}
+.about-body p { margin: 0 0 12px 0; }
+
+/* CTA */
+.btn-primary {
+  display: inline-block;
+  margin-top: 18px;
+  padding: 10px 22px;
+  border-radius: 8px;
+  background: linear-gradient(180deg,#13307a,#0f53c1);
+  color: #fff;
+  text-decoration: none;
+  font-weight: 600;
+  box-shadow: 0 10px 30px rgba(15,83,193,0.22);
+}
+
+/* Responsive behavior */
+@media (max-width: 980px) {
+  .about-inner { grid-template-columns: 1fr 1fr; gap: 20px; }
+  .strip-wrap { height: 420px; gap: 14px; }
+  .strip-1, .strip-5 { transform: translateY(18px); }
+  .strip-3 { transform: translateY(-14px); }
+  .about-title { font-size: clamp(28px, 6.2vw, 44px); }
+  .about-body { max-width: 520px; }
+}
+
+@media (max-width: 680px) {
+  /* stack vertically on small screens */
+  .about-inner { grid-template-columns: 1fr; gap: 18px; }
+  .strip-wrap { order: 0; width: 100%; height: 360px; margin: 0 auto; }
+  .about-copy { order: 1; padding-top: 8px; }
+  .strip { border-radius: 6px; }
+  .about-title { text-align: left; }
+}
+
+/* Optional: add a subtle reveal animation when element enters viewport */
+.strip, .about-copy { transform-origin: center; transition: transform .6s cubic-bezier(.2,.9,.3,1), opacity .6s ease; opacity: 1; }
+
+/* If you want to set the background images directly in CSS, example:
+   .strip-1 { background-image: url('/path/to/panel1.jpg'); }
+   etc.
+   Or set them inline in HTML:
+   <div class="strip strip-1" style="background-image:url('/img/left-1.jpg')"></div>
+*/
+
+
+
+
+
+/* Industries We Serve */
+.industries {
+  background: #000;
+  color: #eaf2ff;
+  padding: 64px 18px;
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+}
+.industries .wrap { max-width: 1280px; margin: 0 auto; padding: 0 18px; }
+
+/* header */
+.industries-head { margin-bottom: 28px; }
+.industries .eyebrow {
+  color: #1f6cf2;
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 1px;
+  margin-bottom: 8px;
+}
+.industries-title {
+  font-size: clamp(28px, 4.4vw, 48px);
+  margin: 0 0 10px 0;
+  font-weight: 800;
+  color: #fff;
+  letter-spacing: 0.6px;
+}
+.industries-intro {
+  color: #cfe2ff;
+  max-width: 900px;
+  line-height: 1.6;
+  margin: 0 0 24px 0;
+}
+
+/* grid */
+.industry-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+/* card */
+.industry-card {
+  background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+  border-radius: 12px;
+  border: 2px solid rgba(20,80,200,0.95);
+  padding: 26px;
+  min-height: 260px;
+  display:flex;
+  flex-direction:column;
+  gap: 12px;
+  position: relative;
+  overflow: hidden;
+  transition: transform .22s ease, box-shadow .22s ease;
+}
+.industry-card::after {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  border-radius: 8px;
+  background: linear-gradient(180deg, rgba(10,10,12,0.5), rgba(20,20,24,0.36));
+  z-index: 0;
+  pointer-events: none;
+}
+.industry-card > * { position: relative; z-index: 2; }
+
+/* media/icon */
+.card-media { display:flex; align-items:center; justify-content:center; }
+.card-icon {
+  width:64px; height:64px;
+  color: #1f6cf2;
+  display:block;
+  opacity: 0.98;
+}
+
+/* title/desc */
+.card-title { font-size:16px; margin: 8px 0 4px 0; color:#fff; font-weight:700; }
+.card-desc { color:#cfe2ff; font-size:13.5px; line-height:1.55; margin:0; }
+
+/* hover */
+.industry-card:hover { transform: translateY(-8px); box-shadow: 0 30px 80px rgba(0,0,0,0.6); }
+
+/* responsive */
+@media (max-width: 1100px) {
+  .industry-grid { grid-template-columns: repeat(2, 1fr); gap:18px; }
+}
+@media (max-width: 640px) {
+  .industry-grid { grid-template-columns: 1fr; gap:14px; }
+  .industries-title { font-size: 28px; }
+  .card-icon { width:56px; height:56px; }
+  .industry-card { padding:18px; min-height: auto; }
+}
+
+
+
+
+
+
+
+
+
+
+
+/* Industries We've Served */
+.industries-served {
+  background: #000;
+  color: #e6eef8;
+  padding: 80px 20px;
+  overflow: hidden;
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+}
+.industries-served .container {
+  max-width: 1280px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+/* Header */
+.industries-served .eyebrow {
+  color: #1f6cf2;
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 1px;
+  margin-bottom: 10px;
+}
+.industries-served .title {
+  font-size: clamp(30px, 5vw, 48px);
+  font-weight: 800;
+  color: #fff;
+  margin-bottom: 10px;
+}
+.industries-served .subtitle {
+  max-width: 760px;
+  margin: 0 auto 50px;
+  color: #cfe2ff;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+/* Marquee */
+.marquee {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  height: 120px;
+}
+.marquee-track {
+  display: flex;
+  gap: 80px;
+  width: max-content;
+  animation: scroll 22s linear infinite;
+}
+.marquee-item {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 160px;
+  filter: grayscale(1);
+  opacity: 0.7;
+  transition: all 0.3s ease;
+}
+.marquee-item img {
+  max-height: 60px;
+  width: auto;
+  object-fit: contain;
+  filter: brightness(1.1);
+}
+.marquee-item:hover {
+  filter: grayscale(0);
+  opacity: 1;
+  transform: scale(1.05);
+}
+
+/* Animation */
+@keyframes scroll {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .marquee-item { min-width: 120px; gap: 40px; }
+  .marquee-track { animation-duration: 28s; }
+}
+@media (max-width: 480px) {
+  .marquee-item img { max-height: 40px; }
+  .title { font-size: 28px; }
+}
+
+
+
+
+
+
+
+
+/* Arc CTA section */
+.arc-cta {
+  background: #000;
+  color: #ffffff;
+  padding: 68px 18px 84px;
+  position: relative;
+  overflow: hidden;
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+}
+
+/* create the curved top with glow */
+.arc-cta::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -26%;
+  transform: translateX(-50%);
+  width: 160%;
+  height: 60%;
+  background: radial-gradient(closest-side, rgba(15,83,193,0.18), rgba(15,83,193,0.06) 35%, rgba(0,0,0,0.0) 60%);
+  border-radius: 50%;
+  box-shadow: 0 -34px 90px rgba(15,83,193,0.45);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* inner centered content */
+.arc-wrap {
+  position: relative;
+  z-index: 3;
+  max-width: 920px;
+  margin: 0 auto;
+  text-align: center;
+  padding: 20px;
+}
+
+/* logo above headline */
+.arc-logo {
+  display: block;
+  width: 64px;
+  height: 64px;
+  margin: 8px auto 22px;
+  object-fit: contain;
+}
+
+/* big stacked headline */
+.arc-headline {
+  margin: 0;
+  font-weight: 800;
+  font-size: clamp(28px, 5.4vw, 48px);
+  line-height: 1.04;
+  letter-spacing: 0.6px;
+  text-transform: none;
+  color: #ffffff;
+  margin-bottom: 18px;
+  text-wrap: balance;
+}
+
+/* dotted decorative underline (like screenshot) */
+.arc-underline {
+  width: 56%;
+  max-width: 560px;
+  height: 8px;
+  margin: 8px auto 26px;
+  background-image: linear-gradient(90deg, rgba(46,160,255,0.12) 20%, rgba(46,160,255,0.22) 21%, transparent 21%), repeating-linear-gradient(90deg, rgba(46,160,255,0.7) 0 2px, transparent 2px 12px);
+  background-repeat: no-repeat, repeat;
+  background-position: center;
+  background-size: 100% 2px, auto 2px;
+  opacity: 0.95;
+}
+
+/* CTA */
+.arc-cta .btn-primary {
+  display: inline-block;
+  padding: 10px 20px;
+  border-radius: 8px;
+  background: linear-gradient(180deg,#13307a,#0f53c1);
+  color: #fff;
+  text-decoration: none;
+  font-weight: 700;
+  box-shadow: 0 10px 30px rgba(15,83,193,0.2);
+  transition: transform .16s ease, box-shadow .16s ease;
+}
+.arc-cta .btn-primary:focus,
+.arc-cta .btn-primary:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 18px 46px rgba(15,83,193,0.32);
+  outline: none;
+}
+
+/* small-screen adjustments */
+@media (max-width: 720px) {
+  .arc-headline { font-size: clamp(22px, 6.4vw, 36px); line-height: 1.08; }
+  .arc-underline { width: 76%; }
+  .arc-logo { width: 56px; height:56px; }
+  .arc-cta { padding-bottom: 56px; }
+}
+
+/* accessibility: focus visible */
+.btn-primary:focus-visible {
+  outline: 3px solid rgba(46,160,255,0.22);
+  outline-offset: 6px;
+  border-radius: 8px;
+}
+
+
+
+
+
+
+
+
+
+
+/* Footer with curved blue rim */
+.site-footer {
+  position: relative;
+  background: #000;
+  color: #dbe8ff;
+  padding: 44px 20px 88px;
+  overflow: visible;
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+}
+
+/* curved rim / glow (bottom arc) */
+.footer-arc {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: -36%;
+  width: 100%;
+  height: 72%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side,
+    rgba(15,83,193,0.28),
+    rgba(15,83,193,0.18) 24%,
+    rgba(0,0,0,0.0) 60%);
+  box-shadow: 0 -40px 90px rgba(15,83,193,0.38);
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* footer content container */
+.footer-inner {
+  position: relative;
+  z-index: 3;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+/* top area (logo + tagline + socials) */
+.footer-top {
+  text-align: center;
+  margin-bottom: 28px;
+}
+.footer-logo { width: 84px; height: auto; display: inline-block; margin-bottom: 14px; }
+.footer-tag { color: #bfcfe8; margin: 0 auto 12px; max-width: 760px; font-size: 14px; }
+
+/* social icons */
+.socials { display:flex; gap:12px; justify-content:center; margin-bottom: 6px; }
+.social { display:inline-flex; align-items:center; justify-content:center; width:36px; height:36px; border-radius:50%; background: rgba(255,255,255,0.02); color:#dceeff; text-decoration:none; transition: transform .16s ease, background .16s ease; }
+.social:hover { transform: translateY(-4px); background: rgba(20,80,200,0.12); }
+
+/* middle area: columns */
+.footer-middle { margin-top: 8px; margin-bottom: 20px; }
+.footer-links { display:grid; grid-template-columns: repeat(4, 1fr); gap: 22px; align-items:start; }
+
+/* column headings + lists */
+.footer-links h4 { color:#fff; font-size:15px; margin:0 0 10px 0; font-weight:700; }
+.footer-links ul { list-style:none; margin:0; padding:0; display:block; }
+.footer-links li { margin-bottom:8px; }
+.footer-links a { color:#cfe2ff; text-decoration:none; font-size:14px; opacity:0.92; transition: color .12s ease, transform .12s ease; }
+.footer-links a:hover { color:#fff; transform: translateX(4px); }
+
+/* demo form column */
+.demo-col .demo-form { display:flex; gap:12px; align-items:center; justify-content:flex-start; margin-top:6px; }
+.demo-form input[type="email"]{
+  background: transparent;
+  color: #eaf2ff;
+  border: 1px solid rgba(255,255,255,0.06);
+  padding: 10px 12px;
+  border-radius: 24px;
+  min-width: 200px;
+  outline: none;
+}
+.demo-form input::placeholder { color: #9fb6ee; opacity: 0.9; }
+.btn-footer {
+  background: linear-gradient(180deg,#13307a,#0f53c1);
+  color: #fff;
+  border: none;
+  padding: 10px 18px;
+  border-radius: 12px;
+  font-weight:700;
+  cursor:pointer;
+  box-shadow: 0 10px 30px rgba(15,83,193,0.18);
+}
+
+/* bottom row (copyright + back to top) */
+.footer-bottom { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:18px; padding-top:18px; border-top: 1px solid rgba(255,255,255,0.03); }
+.footer-bottom .copyright { color:#bfcfe8; font-size:14px; }
+.back-to-top {
+  background: rgba(255,255,255,0.02);
+  color: #cfe2ff;
+  border: 1px solid rgba(255,255,255,0.04);
+  padding: 8px 12px;
+  border-radius: 20px;
+  cursor:pointer;
+}
+
+/* responsive */
+@media (max-width: 990px) {
+  .footer-links { grid-template-columns: repeat(2, 1fr); gap:18px; }
+  .demo-form input { min-width: 160px; }
+}
+@media (max-width: 640px) {
+  .footer-inner { padding: 0 12px; }
+  .footer-links { grid-template-columns: 1fr; }
+  .footer-bottom { flex-direction: column; align-items:flex-start; gap:12px; }
+  .footer-arc { height: 64%; bottom: -28%; }
+}
+
+/* small utilities */
+.sr-only { position: absolute !important; height: 1px; width: 1px; overflow: hidden; clip: rect(1px, 1px, 1px, 1px); white-space: nowrap; }
+
+
+
+
+
+
+
+
+
+
+
+
+
+  .side-drawer {
+    position:fixed;
+    top:0;
+    left:0;
+    height:100vh;
+    width:320px;
+    max-width:88%;
+    background: linear-gradient(180deg, #07080a, #0a0b0d);
+    transform: translateX(-110%);
+    transition: transform .32s cubic-bezier(.2,.9,.3,1);
+    z-index:75;
+    padding:22px;
+    display:flex;
+    flex-direction:column;
+    gap:20px;
+    border-right:1px solid rgba(255,255,255,0.04);
+    box-shadow: 8px 28px 80px rgba(0,0,0,0.7);
+  }
+  .side-drawer.open { transform: translateX(0); }
+
+  .side-drawer .close-btn {
+    align-self:flex-end;
+    background:transparent;
+    border:none;
+    color:var(--muted);
+    font-size:18px;
+    padding:6px;
+    cursor:pointer;
+  }
+  .side-drawer .brand-row{ display:flex; align-items:center; gap:12px; }
+  .side-drawer img{ width:44px; height:44px; object-fit:contain; border-radius:6px; }
+  .side-drawer h3{ margin:0; font-size:18px; color:#e7f2ff; }
+
+  .drawer-links { display:flex; flex-direction:column; gap:10px; margin-top:12px; }
+  .drawer-links a{
+    color:var(--muted); text-decoration:none; padding:10px 8px; border-radius:8px; display:inline-block;
+  }
+  .drawer-links a:hover{ background: rgba(255,255,255,0.02); color:#d8ecff; }
+
+  .drawer-cta { margin-top:auto; display:flex; gap:12px; }
+  .drawer-cta .btn { flex:1; text-align:center; }
+
+  /* small screen adjustments */
+  @media (max-width:900px){
+    .nav{left:12px; right:12px; top:12px}
+    .nav .center{display:none}
+    .floating-card{right:4%; top:60%; transform:translateY(-10%); width:220px}
+    .ctas{bottom:8%}
+    .hero{padding:16px}
+    .hamburger{display:flex}
+    .nav .right{ display:flex; gap:8px; align-items:center;}
+  }
+
+  @media (max-width:520px){
+    .watermark{font-size: clamp(54px, 2vw, 120px); left:50%; top:30%}
+    .floating-card{display:none}
+    .corner{display:none}
+    .drone{width:92%}
+    .ctas{flex-direction:column; gap:12px}
+  }
+
+  /* accessibility focus styles for drawer elements */
+  .side-drawer a:focus, .side-drawer button:focus, .drawer-links a:focus { outline:2px solid rgba(90,160,255,0.18); outline-offset:2px; border-radius:6px; }
+
+</style>
+</head>
+<body>
+
+  <!-- Side drawer + overlay -->
+  <div id="drawerOverlay" class="overlay" tabindex="-1" aria-hidden="true"></div>
+
+  <aside id="sideDrawer" class="side-drawer" aria-hidden="true" aria-labelledby="drawerTitle" role="dialog" aria-modal="true">
+    <button class="close-btn" id="drawerClose" aria-label="Close menu">&times;</button>
+
+    <div class="brand-row">
+      <img src="logo.png" alt="AKTSZER logo">
+      <div>
+        <h3 id="drawerTitle">AKTSZER</h3>
+        <div style="font-size:12px; color:var(--muted)">Aerial Intelligence</div>
+      </div>
+    </div>
+
+    <nav class="drawer-links" aria-label="Primary">
+      <a href="#" class="active">Home</a>
+      <a href="#">Solutions</a>
+      <a href="#">Industries</a>
+      <a href="#">Technology</a>
+      <a href="#">About Us</a>
+    </nav>
+
+    <div class="drawer-cta">
+      <button class="btn primary">Request Demo</button>
+      <button class="btn outline">Contact</button>
+    </div>
+  </aside>
+
+  <header class="nav" role="navigation" aria-label="Top Navigation">
+    <div class="left">
+      <!-- Hamburger for small screens -->
+      <button id="hamburger" class="hamburger" aria-label="Open menu" aria-controls="sideDrawer" aria-expanded="false">
+        <span class="bar" aria-hidden="true"></span>
+      </button>
+
+      <a class="logo" href="#">
+        <img src="logo.png" alt="AKTSZER logo">
+        <div class="brand">AKTSZER</div>
+      </a>
+    </div>
+
+    <nav class="center" aria-label="Main">
+      <a href="#" class="active">Home</a>
+      <a href="#">Solutions</a>
+      <a href="#">Industries</a>
+      <a href="#">Technology</a>
+      <a href="#">About Us</a>
+    </nav>
+
+    <div class="right">
+      <button class="cta nav-btn" aria-label="Contact">Contact Us</button>
+    </div>
+  </header>
+
+  <main class="hero" role="main">
+    <div class="watermark" aria-hidden="true">AKTSZER</div>
+
+    <!-- corner marks -->
+    <div class="corner top-left" aria-hidden="true"></div>
+    <div class="corner top-right" aria-hidden="true"></div>
+    <div class="corner bottom-left" aria-hidden="true"></div>
+    <div class="corner bottom-right" aria-hidden="true"></div>
+
+    <div class="media" role="img" aria-label="Drone mockup">
+      <!-- Replace the src below with your drone image path -->
+      <img class="drone" src="hero.png" alt="AKTSZER drone" />
+    </div>
+
+    <div class="ctas" role="region" aria-label="Primary Calls to Action">
+      <button class="btn primary">Request Demo</button>
+      <button class="btn outline">Explore Our Solution</button>
+    </div>
+
+    <aside class="floating-card" aria-label="Hero caption">
+      <div class="headline">Data from the skies. Power for the Ground</div>
+      <div class="sub">We turn aerial intelligence into reliable ground-level decisions — analytics, mapping and surveillance designed for real-world operations.</div>
+    </aside>
+  </main>
+  
+  <!-- Featured Products Section (improved: dual watermarks + vertical offset) -->
+<section class="featured-products" aria-label="Featured products">
+  <div class="container">
+    <h2 class="section-title">Featured Product</h2>
+
+    <div class="product-grid">
+      <!-- Left product (AURA-X) — visually higher -->
+      <article class="product product-left" aria-labelledby="auraTitle">
+        <div class="product-watermark" aria-hidden="true">AURA-X</div>
+
+        <div class="product-inner">
+          <div class="product-media">
+            <img src="img1.png" alt="AURA-X UAV" class="product-image">
+          </div>
+
+          <div class="product-content" id="auraTitle">
+            <p class="eyebrow1"><strong>AURA-X</strong> is a lightweight, ultra-silent tactical UAV engineered for rapid deployment in both urban and remote environments. It captures high-definition intelligence using advanced EO/IR sensors and transmits it securely through encrypted communications. Mission teams rely on it for critical asset protection, tactical reconnaissance, emergency response, and industrial infrastructure inspection. With over 90 minutes of endurance, vertical take-off capability, AI-driven target tracking, and zero runway requirement, AURA-X provides faster visibility and smarter decision-making when every second matters.</p>
+
+            <a class="learn-more" href="#" aria-label="Learn more about AURA-X">Learn More<span class="underline"></span></a>
+          </div>
+        </div>
+      </article>
+
+      <!-- Right product (SENTINEL-M) — visually lower -->
+      <article class="product product-right" aria-labelledby="sentinelTitle">
+        <div class="product-watermark" aria-hidden="true">SENTINEL-M</div>
+
+        <div class="product-inner">
+          <div class="product-media">
+            <img src="img2.png" alt="SENTINEL-M UAV" class="product-image">
+          </div>
+
+          <div class="product-content" id="sentinelTitle">
+            <p class="eyebrow1"><strong>SENTINEL-M</strong> delivers wide-area maritime surveillance built for oceans in constant motion. Equipped with satellite-enabled beyond-line-of-sight control and multi-sensor maritime detection capabilities, it secures coastlines and offshore assets with persistent intelligence. It supports anti-piracy missions, illegal fishing monitoring, search and rescue operations, and offshore energy security. SENTINEL-M offers more than 10 hours of endurance, autonomous launch and recovery, and a modular payload architecture tailored to mission needs.</p>
+
+            <a class="learn-more" href="#" aria-label="Learn more about SENTINEL-M">Learn More<span class="underline"></span></a>
+          </div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+
+<!-- Our Solution -->
+<section class="our-solution" aria-label="Our solution">
+  <div class="fp-wrap">
+    <div class="fp-header">
+      <div class="eyebrow-title">WHAT WE OFFER</div>
+      <h2 class="fp-title">Our Solution</h2>
+      <p class="fp-sub">We integrate advanced sensors, AI-driven analytics, and custom UAV designs to transform the way you secure, survey, and understand your environment.</p>
+    </div>
+
+    <div class="feature-grid" role="list">
+      <!-- Card 1 -->
+      <article class="feature-card" role="listitem" aria-labelledby="feat1">
+        <div class="feature-icon" aria-hidden="true">
+          <!-- drone icon (SVG) -->
+          <svg viewBox="0 0 24 24" width="44" height="44"><path fill="none" d="M0 0h24v24H0z"/><path fill="currentColor" d="M7 3l1.5 3L7 9 4.5 6 7 3zm10 0l2.5 3L17 9l-1.5-3L17 3zM12 6.5L14 9H10l2-2.5zM3 13h18v2H3v-2zM12 11c1.66 0 3 1.34 3 3v2H9v-2c0-1.66 1.34-3 3-3z" /></svg>
+        </div>
+        <h3 id="feat1" class="feature-title">Aerial Surveillance &amp; Inspection</h3>
+        <p class="feature-desc">Real-time visual and sensor inspection for assets and infrastructure — fast deployments, encrypted telemetry, and automated reporting for teams in the field.</p>
+      </article>
+
+      <!-- Card 2 -->
+      <article class="feature-card" role="listitem" aria-labelledby="feat2">
+        <div class="feature-icon" aria-hidden="true">
+          <!-- map icon -->
+          <svg viewBox="0 0 24 24" width="44" height="44"><path fill="none" d="M0 0h24v24H0z"/><path fill="currentColor" d="M20.5 3l-5 2-6-2-6 2v15l6-2 6 2 5-2V3zM8 19V5.97L18 8.97v11L8 19z" /></svg>
+        </div>
+        <h3 id="feat2" class="feature-title">3D Mapping &amp; Digital Modeling</h3>
+        <p class="feature-desc">High-resolution photogrammetry and LiDAR workflows to create actionable 3D maps, models and orthomosaics for surveying and planning.</p>
+      </article>
+
+      <!-- Card 3 -->
+      <article class="feature-card" role="listitem" aria-labelledby="feat3">
+        <div class="feature-icon" aria-hidden="true">
+          <!-- camera icon -->
+          <svg viewBox="0 0 24 24" width="44" height="44"><path fill="none" d="M0 0h24v24H0z"/><path fill="currentColor" d="M12 9a3 3 0 100 6 3 3 0 000-6zm8-4h-3.17l-1.84-2H9L7.17 5H4a2 2 0 00-2 2v10a2 2 0 002 2h16a2 2 0 002-2V7a2 2 0 00-2-2z" /></svg>
+        </div>
+        <h3 id="feat3" class="feature-title">Surveillance Equipment Supply</h3>
+        <p class="feature-desc">Procurement and integration of EO/IR cameras, radars, and comms packages with maintenance and field training support.</p>
+      </article>
+
+      <!-- Card 4 -->
+      <article class="feature-card" role="listitem" aria-labelledby="feat4">
+        <div class="feature-icon" aria-hidden="true">
+          <!-- chart icon -->
+          <svg viewBox="0 0 24 24" width="44" height="44"><path fill="none" d="M0 0h24v24H0z"/><path fill="currentColor" d="M5 9h3v11H5zM10 3h3v17h-3zM15 13h3v7h-3z" /></svg>
+        </div>
+        <h3 id="feat4" class="feature-title">IT &amp; Data Intelligence Solutions</h3>
+        <p class="feature-desc">Edge analytics, secure cloud pipelines, and custom dashboards so you turn aerial data into timely, actionable intelligence.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- About / Left-strip image layout -->
+<section class="about-section" aria-label="About Aktszer">
+  <div class="about-inner">
+    <!-- Left: vertical strip image composition -->
+    <div class="strip-wrap" aria-hidden="true">
+      <div class="strip strip-1"></div>
+      <div class="strip strip-2"></div>
+      <div class="strip strip-3"></div>
+      <div class="strip strip-4"></div>
+      <div class="strip strip-5"></div>
+    </div>
+
+    <!-- Right: text content -->
+    <div class="about-copy">
+      <div class="eyebrow">ABOUT AKTSZER</div>
+      <h2 class="about-title">Driven by Innovation. Driven by Precision</h2>
+
+      <div class="about-body">
+        <p>Aktszer is a drone technology company defining surveillance, mapping, and data intelligence through innovation and precision engineering. We design, build and deploy next generation unmanned aerial systems (UAS) for defence, security, industrial, and environmental operations enabling real-time insight and unmatched situation awareness from the sky.</p>
+
+        <p>Our mission is simple yet powerful: to empower organizations with aerial intelligence that drives smarter, safer, and faster decisions. Whether monitoring remote borders, inspecting critical infrastructure, or responding to emergencies, our solutions deliver the data and insights needed for mission success.</p>
+      </div>
+
+      <div class="about-cta">
+        <a href="#" class="btn-primary">Get In Touch</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Industries We Serve -->
+<section class="industries" aria-label="Industries we serve">
+  <div class="wrap">
+    <header class="industries-head">
+      <div class="eyebrow">OUR SERVICES</div>
+      <h2 class="industries-title">Industries We Serve</h2>
+      <p class="industries-intro">Our drone technology solutions are tailored to meet the specific needs of various sectors, delivering efficiency, safety, and actionable insights.</p>
+    </header>
+
+    <ul class="industry-grid" role="list">
+      <li class="industry-card" role="listitem">
+        <div class="card-media">
+          <!-- replace with <img src="path"> if you prefer -->
+          <svg class="card-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="none" d="M0 0h24v24H0z"/>
+            <path fill="currentColor" d="M12 2l3 7h7l-5.5 4 2 7L12 17 5.5 20l2-7L2 9h7z"/>
+          </svg>
+        </div>
+        <h3 class="card-title">Aerial Mapping &amp; Survey</h3>
+        <p class="card-desc">High-resolution photogrammetry and LiDAR mapping for accurate topographic surveys, cadastral mapping, and site planning.</p>
+      </li>
+
+      <li class="industry-card" role="listitem">
+        <div class="card-media">
+          <svg class="card-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="none" d="M0 0h24v24H0z"/>
+            <path fill="currentColor" d="M3 3h18v2H3V3zm2 4h14v14H5V7zm3 3v8h2v-6h4v6h2v-8H8z"/>
+          </svg>
+        </div>
+        <h3 class="card-title">Infrastructure Inspection</h3>
+        <p class="card-desc">Routine and targeted inspections for bridges, towers, pipelines and powerlines using EO/IR sensors for early fault detection.</p>
+      </li>
+
+      <li class="industry-card" role="listitem">
+        <div class="card-media">
+          <svg class="card-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="none" d="M0 0h24v24H0z"/>
+            <path fill="currentColor" d="M12 2a9 9 0 100 18 9 9 0 000-18zm0 4a1 1 0 011 1v5h3a1 1 0 110 2h-4a1 1 0 01-1-1V7a1 1 0 011-1z"/>
+          </svg>
+        </div>
+        <h3 class="card-title">Emergency Response &amp; SAR</h3>
+        <p class="card-desc">Rapid-deploy aerial reconnaissance, thermal detection, and comms relay to support search & rescue and disaster response efforts.</p>
+      </li>
+
+      <li class="industry-card" role="listitem">
+        <div class="card-media">
+          <svg class="card-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="none" d="M0 0h24v24H0z"/>
+            <path fill="currentColor" d="M12 3l2 4 4 .5-3 2 1 4-3-2-3 2 1-4-3-2 4-.5L12 3z"/>
+          </svg>
+        </div>
+        <h3 class="card-title">Environmental Monitoring</h3>
+        <p class="card-desc">Vegetation health, wildlife surveys, erosion monitoring and coastal assessments using multi-spectral sensors and analytics.</p>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<!-- Industries We've Served -->
+<section class="industries-served" aria-label="Industries we've served">
+  <div class="container">
+    <div class="header">
+      <div class="eyebrow">OUR EXPERIENCE</div>
+      <h2 class="title">Industries We’ve Served</h2>
+      <p class="subtitle">
+        We’ve partnered with leading organizations across multiple sectors — from energy and security to agriculture, mapping, and technology.
+      </p>
+    </div>
+
+    <!-- marquee wrapper -->
+    <div class="marquee">
+      <div class="marquee-track">
+        <!-- each logo block -->
+        <div class="marquee-item"><img src="company1.png" alt="Company 1"></div>
+        <div class="marquee-item"><img src="company2.png" alt="Company 2"></div>
+        <div class="marquee-item"><img src="company3.png" alt="Company 3"></div>
+        <div class="marquee-item"><img src="company4.png" alt="Company 4"></div>
+        <div class="marquee-item"><img src="company5.png" alt="Company 5"></div>
+        <div class="marquee-item"><img src="company6.png" alt="Company 6"></div>
+
+        <!-- duplicate for seamless loop -->
+        <div class="marquee-item"><img src="company1.png" alt="Company 1"></div>
+        <div class="marquee-item"><img src="company2.png" alt="Company 2"></div>
+        <div class="marquee-item"><img src="company3.png" alt="Company 3"></div>
+        <div class="marquee-item"><img src="company4.png" alt="Company 4"></div>
+        <div class="marquee-item"><img src="company5.png" alt="Company 5"></div>
+        <div class="marquee-item"><img src="company6.png" alt="Company 6"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- Center Arc CTA Section -->
+<section class="arc-cta" aria-label="Call to action - Eyes in the sky">
+  <div class="arc-wrap">
+    <img src="logo.png" alt="AKTSZER logo" class="arc-logo" />
+    <h2 class="arc-headline">
+      We Are the Eyes In The Sky<br/>
+      that gives you Power on<br/>
+      Ground
+    </h2>
+
+    <div class="arc-cta">
+      <a class="btn-primary" href="#contact" role="button">Talk To An Expert</a>
+    </div>
+  </div>
+</section>
+
+
+
+
+
+
+
+<!-- Footer -->
+<footer class="site-footer" aria-labelledby="footerTitle">
+  <div class="footer-arc" aria-hidden="true"></div>
+
+  <div class="footer-inner">
+    <div class="footer-top">
+      <img src="logo.png" alt="Aktszer logo" class="footer-logo">
+      <p class="footer-tag">Unlock performance with data-driven campaigns, creative storytelling, and impactful branding</p>
+
+      <div class="socials" aria-label="Social links">
+        <!-- replace href/src with real links & icons -->
+        <a href="#" aria-label="X/Twitter" class="social"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M..." fill="currentColor"/></svg></a>
+        <a href="#" aria-label="Facebook" class="social"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M..." fill="currentColor"/></svg></a>
+        <a href="#" aria-label="Instagram" class="social"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M..." fill="currentColor"/></svg></a>
+        <a href="#" aria-label="LinkedIn" class="social"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M..." fill="currentColor"/></svg></a>
+      </div>
+    </div>
+
+    <div class="footer-middle">
+      <nav class="footer-links" aria-label="Footer navigation">
+        <div class="col">
+          <h4>Explore</h4>
+          <ul>
+            <li><a href="#">What We Offer</a></li>
+            <li><a href="#">Case Studies</a></li>
+            <li><a href="#">Blog & Insights</a></li>
+            <li><a href="#">Resources</a></li>
+            <li><a href="#">FAQs</a></li>
+          </ul>
+        </div>
+
+        <div class="col">
+          <h4>Company</h4>
+          <ul>
+            <li><a href="#">Home</a></li>
+            <li><a href="#">About</a></li>
+            <li><a href="#">Service</a></li>
+            <li><a href="#">Testimonials</a></li>
+            <li><a href="#">Careers</a></li>
+          </ul>
+        </div>
+
+        <div class="col">
+          <h4>Legal Links</h4>
+          <ul>
+            <li><a href="#">Privacy Policy</a></li>
+            <li><a href="#">Cookie Policy</a></li>
+            <li><a href="#">Disclaimer</a></li>
+            <li><a href="#">Copyright</a></li>
+          </ul>
+        </div>
+
+        <div class="col demo-col">
+          <h4>Request a Demo</h4>
+          <form id="demoForm" class="demo-form" aria-label="Request demo form">
+            <label for="demoEmail" class="sr-only">Email</label>
+            <input id="demoEmail" type="email" placeholder="Enter your email" required>
+            <button type="submit" class="btn-footer">Send</button>
+          </form>
+        </div>
+      </nav>
+    </div>
+
+    <div class="footer-bottom">
+      <div class="copyright">© Aktszer.Limited All Rights Reserved.</div>
+      <button class="back-to-top" aria-label="Back to top">Back to top ↑</button>
+    </div>
+  </div>
+</footer>
+
+
+
+
+
+<script>
+/*
+  Drawer behavior:
+  - open/close via hamburger and close button
+  - overlay click closes
+  - ESC closes
+  - focus returns to triggering element on close
+  - basic focus management (we focus first focusable item in drawer when open)
+*/
+
+(function(){
+  const hamburger = document.getElementById('hamburger');
+  const drawer = document.getElementById('sideDrawer');
+  const overlay = document.getElementById('drawerOverlay');
+  const closeBtn = document.getElementById('drawerClose');
+
+  let lastFocused = null;
+
+  const focusableSelector = 'a, button, input, [tabindex]:not([tabindex="-1"])';
+
+  function openDrawer() {
+    lastFocused = document.activeElement;
+    drawer.classList.add('open');
+    overlay.classList.add('show');
+    drawer.setAttribute('aria-hidden','false');
+    overlay.setAttribute('aria-hidden','false');
+    hamburger.setAttribute('aria-expanded','true');
+    hamburger.setAttribute('aria-label','Close menu');
+    // focus first focusable element inside drawer
+    const first = drawer.querySelector(focusableSelector);
+    if(first) first.focus();
+    // prevent body scroll
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeDrawer() {
+    drawer.classList.remove('open');
+    overlay.classList.remove('show');
+    drawer.setAttribute('aria-hidden','true');
+    overlay.setAttribute('aria-hidden','true');
+    hamburger.setAttribute('aria-expanded','false');
+    hamburger.setAttribute('aria-label','Open menu');
+    // restore focus
+    if(lastFocused) lastFocused.focus();
+    document.body.style.overflow = '';
+  }
+
+  hamburger.addEventListener('click', function(){
+    const expanded = this.getAttribute('aria-expanded') === 'true';
+    if(expanded) closeDrawer(); else openDrawer();
+  });
+
+  closeBtn.addEventListener('click', closeDrawer);
+  overlay.addEventListener('click', closeDrawer);
+
+  // close on ESC
+  window.addEventListener('keydown', function(e){
+    if(e.key === 'Escape' && drawer.classList.contains('open')) {
+      closeDrawer();
+    }
+  });
+
+  // trap focus inside drawer when open (simple)
+  document.addEventListener('focusin', function(e){
+    if(!drawer.classList.contains('open')) return;
+    if(!drawer.contains(e.target)) {
+      // if focus moved outside while drawer open, bring it back to first element
+      const first = drawer.querySelector(focusableSelector);
+      if(first) first.focus();
+    }
+  });
+
+  // ensure accessibility if user clicks links — close drawer after navigation click
+  drawer.addEventListener('click', function(e){
+    if(e.target.tagName.toLowerCase() === 'a') {
+      // small delay so the link can be followed
+      setTimeout(closeDrawer, 120);
+    }
+  });
+
+})();
+</script>
+<script>
+  // back to top
+  document.querySelectorAll('.back-to-top').forEach(btn=>{
+    btn.addEventListener('click', ()=> window.scrollTo({top:0, behavior:'smooth'}));
+  });
+
+  // demo form - replace with real submit
+  document.getElementById('demoForm')?.addEventListener('submit',(e)=>{
+    e.preventDefault();
+    const email = document.getElementById('demoEmail').value.trim();
+    if(!email){ alert('Please enter a valid email'); return; }
+    // do your AJAX / redirect / submission here
+    alert('Thanks! We will contact ' + email);
+    e.target.reset();
+  });
+</script>
+
+
+
+
+</body>
+</html>
